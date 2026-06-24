@@ -1,9 +1,7 @@
 // =============================================================
-// EduBot — Frontend Script
-// Menghubungkan UI dengan backend /api/chat (Gemini AI)
+// EduBot — Frontend Script dengan Memory History Chat
 // =============================================================
 
-// ---- DOM Elements ----
 const form = document.getElementById('chat-form');
 const input = document.getElementById('user-input');
 const chatBox = document.getElementById('chat-box');
@@ -11,11 +9,38 @@ const clearBtn = document.getElementById('clear-btn');
 const sendBtn = document.getElementById('send-btn');
 const welcomeScreen = document.getElementById('welcome-screen');
 
-// ---- State: Riwayat percakapan (multi-turn) ----
-let conversation = [];
+// =============================================================
+// MEMORY — Load history dari localStorage saat pertama buka
+// =============================================================
+let conversation = JSON.parse(localStorage.getItem('edubot-history') || '[]');
+
+function saveHistory() {
+  localStorage.setItem('edubot-history', JSON.stringify(conversation));
+}
+
+function clearHistory() {
+  conversation = [];
+  localStorage.removeItem('edubot-history');
+}
 
 // =============================================================
-// FORM SUBMIT — Kirim pesan pengguna
+// RENDER HISTORY — Tampilkan ulang chat saat reload
+// =============================================================
+function renderHistory() {
+  if (conversation.length === 0) return;
+
+  if (welcomeScreen) welcomeScreen.style.display = 'none';
+
+  conversation.forEach(({ role, text }) => {
+    const sender = role === 'user' ? 'user' : 'bot';
+    appendMessage(sender, text, false);
+  });
+
+  scrollToBottom();
+}
+
+// =============================================================
+// FORM SUBMIT
 // =============================================================
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -23,23 +48,19 @@ form.addEventListener('submit', async (e) => {
   const userMessage = input.value.trim();
   if (!userMessage) return;
 
-  // Sembunyikan welcome screen saat pertama kali chat
   if (welcomeScreen) welcomeScreen.style.display = 'none';
 
-  // Tambahkan pesan user ke UI & riwayat
   appendMessage('user', userMessage);
   conversation.push({ role: 'user', text: userMessage });
+  saveHistory();
+
   input.value = '';
   autoResize();
-
-  // Disable tombol kirim selama menunggu respons
   sendBtn.disabled = true;
 
-  // Tampilkan indikator "sedang mengetik..."
   const thinkingBubble = appendThinking();
 
   try {
-    // Kirim percakapan ke backend /api/chat
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -54,19 +75,19 @@ form.addEventListener('submit', async (e) => {
     const data = await response.json();
 
     if (data && data.result) {
-      // Hapus "thinking" lalu tampilkan jawaban AI
       thinkingBubble.remove();
       appendMessage('bot', data.result);
 
-      // Simpan jawaban AI ke riwayat percakapan
+      // Simpan jawaban AI ke history
       conversation.push({ role: 'model', text: data.result });
+      saveHistory();
     } else {
       thinkingBubble.remove();
       appendMessage('bot', '⚠️ Maaf, tidak ada respons yang diterima.');
     }
 
   } catch (error) {
-    console.error('Error fetching response:', error);
+    console.error('Error:', error);
     thinkingBubble.remove();
     appendMessage('bot', `❌ Gagal mendapatkan respons dari server: ${error.message}`);
   } finally {
@@ -77,9 +98,9 @@ form.addEventListener('submit', async (e) => {
 });
 
 // =============================================================
-// APPEND MESSAGE — Tambah bubble pesan ke chat box
+// APPEND MESSAGE
 // =============================================================
-function appendMessage(sender, text) {
+function appendMessage(sender, text, scroll = true) {
   const row = document.createElement('div');
   row.className = `message-row ${sender}`;
 
@@ -89,20 +110,18 @@ function appendMessage(sender, text) {
 
   const bubble = document.createElement('div');
   bubble.className = `bubble ${sender}`;
-
-  // Render teks dengan format dasar (bold, italic, code, newline)
   bubble.innerHTML = formatMessage(text);
 
   row.appendChild(avatar);
   row.appendChild(bubble);
   chatBox.appendChild(row);
 
-  scrollToBottom();
+  if (scroll) scrollToBottom();
   return row;
 }
 
 // =============================================================
-// APPEND THINKING — Tampilkan animasi "sedang mengetik"
+// APPEND THINKING
 // =============================================================
 function appendThinking() {
   const row = document.createElement('div');
@@ -115,7 +134,7 @@ function appendThinking() {
   const bubble = document.createElement('div');
   bubble.className = 'bubble bot thinking';
   bubble.innerHTML = `
-    <span style="color: #64748B; font-size: 13px;">EduBot sedang mengetik</span>
+    <span style="color:#64748B;font-size:13px;">EduBot sedang mengetik</span>
     <div class="thinking-dots">
       <span></span><span></span><span></span>
     </div>
@@ -130,7 +149,7 @@ function appendThinking() {
 }
 
 // =============================================================
-// FORMAT MESSAGE — Render markdown sederhana
+// FORMAT MESSAGE — Render markdown
 // =============================================================
 function formatMessage(text) {
   let safe = text
@@ -138,52 +157,39 @@ function formatMessage(text) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-  // Code block (```...```)
   safe = safe.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     return `<pre><code>${code.trim()}</code></pre>`;
   });
 
-  // Inline code
   safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-
-  // Heading ### ## #
   safe = safe.replace(/^### (.+)$/gm, '<strong style="font-size:15px">$1</strong>');
   safe = safe.replace(/^## (.+)$/gm, '<strong style="font-size:16px">$1</strong>');
   safe = safe.replace(/^# (.+)$/gm, '<strong style="font-size:17px">$1</strong>');
-
-  // Bold **text**
   safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-
-  // Italic *text*
   safe = safe.replace(/\*(.+?)\*/g, '<em>$1</em>');
-
-  // List item * item atau - item
   safe = safe.replace(/^[\*\-] (.+)$/gm, '• $1');
-
-  // Newline
   safe = safe.replace(/\n/g, '<br>');
 
   return safe;
 }
 
 // =============================================================
-// SCROLL TO BOTTOM — Auto scroll ke pesan terbaru
+// SCROLL TO BOTTOM
 // =============================================================
 function scrollToBottom() {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 // =============================================================
-// CLEAR CHAT — Reset percakapan
+// CLEAR CHAT
 // =============================================================
 clearBtn.addEventListener('click', () => {
   if (conversation.length === 0) return;
 
   if (confirm('Mulai percakapan baru? Semua riwayat chat akan dihapus.')) {
-    conversation = [];
+    clearHistory();
     chatBox.innerHTML = '';
 
-    // Tampilkan kembali welcome screen
     const welcome = createWelcomeScreen();
     chatBox.appendChild(welcome);
     setupChips();
@@ -191,7 +197,7 @@ clearBtn.addEventListener('click', () => {
 });
 
 // =============================================================
-// WELCOME SCREEN — Buat ulang saat reset
+// WELCOME SCREEN
 // =============================================================
 function createWelcomeScreen() {
   const div = document.createElement('div');
@@ -215,11 +221,10 @@ function createWelcomeScreen() {
 }
 
 // =============================================================
-// CHIP BUTTONS — Klik chip untuk kirim pertanyaan cepat
+// CHIP & TOPIC
 // =============================================================
 function setupChips() {
-  const chips = document.querySelectorAll('.chip');
-  chips.forEach(chip => {
+  document.querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       input.value = chip.dataset.prompt;
       form.dispatchEvent(new Event('submit'));
@@ -227,10 +232,8 @@ function setupChips() {
   });
 }
 
-// Topic list di sidebar
 function setupTopics() {
-  const topics = document.querySelectorAll('.topic-item');
-  topics.forEach(topic => {
+  document.querySelectorAll('.topic-item').forEach(topic => {
     topic.addEventListener('click', () => {
       input.value = topic.dataset.prompt;
       form.dispatchEvent(new Event('submit'));
@@ -248,7 +251,6 @@ function autoResize() {
 
 input.addEventListener('input', autoResize);
 
-// Enter to send, Shift+Enter for new line
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
@@ -257,8 +259,9 @@ input.addEventListener('keydown', (e) => {
 });
 
 // =============================================================
-// INIT
+// INIT — Jalankan saat halaman pertama dibuka
 // =============================================================
 setupChips();
 setupTopics();
+renderHistory(); // <- Tampilkan history yang tersimpan
 input.focus();
