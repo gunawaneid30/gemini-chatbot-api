@@ -69,7 +69,7 @@ app.post('/api/chat', async (req, res) => {
         temperature: 0.75,   // 0.0 = faktual/presisi, 2.0 = sangat kreatif
         topK: 40,            // Membatasi token kandidat teratas
         topP: 0.95,          // Nucleus sampling
-        maxOutputTokens: 1024,
+        maxOutputTokens: 8192,
         systemInstruction: SYSTEM_INSTRUCTION,
       },
     });

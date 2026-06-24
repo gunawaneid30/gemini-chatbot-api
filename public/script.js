@@ -133,7 +133,6 @@ function appendThinking() {
 // FORMAT MESSAGE — Render markdown sederhana
 // =============================================================
 function formatMessage(text) {
-  // Escape HTML terlebih dahulu untuk keamanan
   let safe = text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -144,17 +143,25 @@ function formatMessage(text) {
     return `<pre><code>${code.trim()}</code></pre>`;
   });
 
-  // Inline code (`...`)
+  // Inline code
   safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-  // Bold (**...**)
+  // Heading ### ## #
+  safe = safe.replace(/^### (.+)$/gm, '<strong style="font-size:15px">$1</strong>');
+  safe = safe.replace(/^## (.+)$/gm, '<strong style="font-size:16px">$1</strong>');
+  safe = safe.replace(/^# (.+)$/gm, '<strong style="font-size:17px">$1</strong>');
+
+  // Bold **text**
   safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
-  // Italic (*...*)
+  // Italic *text*
   safe = safe.replace(/\*(.+?)\*/g, '<em>$1</em>');
 
-  // Newlines → <br> (hanya di luar tag pre)
-  safe = safe.replace(/(?<!\>)\n/g, '<br>');
+  // List item * item atau - item
+  safe = safe.replace(/^[\*\-] (.+)$/gm, '• $1');
+
+  // Newline
+  safe = safe.replace(/\n/g, '<br>');
 
   return safe;
 }
