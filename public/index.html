@@ -10,114 +10,105 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<div class="app-shell">
 
-  <!-- ===== APP SHELL ===== -->
-  <div class="app-shell">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="logo">
-          <span class="logo-icon">🎓</span>
-          <span class="logo-text">EduBot</span>
-        </div>
-        <p class="sidebar-tagline">Asisten belajar AI yang sabar & cerdas</p>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🎓</span>
+        <span class="logo-text">EduBot</span>
       </div>
+      <p class="sidebar-tagline">Asisten belajar AI yang sabar & cerdas</p>
+    </div>
 
-      <div class="sidebar-section">
-        <p class="sidebar-label">Topik Populer</p>
-        <ul class="topic-list">
-          <li class="topic-item" data-prompt="Jelaskan apa itu variabel dalam pemrograman dengan contoh sederhana">
-            <span>💻</span> Pemrograman Dasar
-          </li>
-          <li class="topic-item" data-prompt="Jelaskan konsep loop (perulangan) dalam pemrograman dan berikan contohnya">
-            <span>🔁</span> Loop & Iterasi
-          </li>
-          <li class="topic-item" data-prompt="Apa itu fungsi dalam pemrograman? Berikan contoh sederhana">
-            <span>📦</span> Fungsi & Modul
-          </li>
-          <li class="topic-item" data-prompt="Jelaskan algoritma sorting yang paling umum digunakan">
-            <span>📊</span> Algoritma & Struktur Data
-          </li>
-          <li class="topic-item" data-prompt="Apa itu API dan bagaimana cara kerjanya?">
-            <span>🔗</span> API & Web
-          </li>
-          <li class="topic-item" data-prompt="Bagaimana cara belajar matematika dengan lebih efektif?">
-            <span>🧮</span> Matematika
-          </li>
-        </ul>
+    <!-- PILIHAN PERSONA -->
+    <div class="sidebar-section">
+      <p class="sidebar-label">Pilih Persona Bot</p>
+      <select id="persona-select" class="persona-select">
+        <option value="edubot">🎓 EduBot (Edukasi)</option>
+        <option value="codemaster">💻 CodeMaster (Programming)</option>
+        <option value="friendlyai">😊 FriendlyAI (Santai)</option>
+        <option value="scientist">🔬 Dr. Sains (Ilmiah)</option>
+      </select>
+    </div>
+
+    <!-- TOPIK -->
+    <div class="sidebar-section">
+      <p class="sidebar-label">Topik Populer</p>
+      <ul class="topic-list">
+        <li class="topic-item" data-prompt="Jelaskan apa itu variabel dalam pemrograman">💻 Pemrograman Dasar</li>
+        <li class="topic-item" data-prompt="Jelaskan konsep loop dalam pemrograman">🔁 Loop & Iterasi</li>
+        <li class="topic-item" data-prompt="Apa itu fungsi dalam pemrograman?">📦 Fungsi & Modul</li>
+        <li class="topic-item" data-prompt="Jelaskan algoritma sorting yang umum">📊 Algoritma</li>
+        <li class="topic-item" data-prompt="Apa itu API dan bagaimana cara kerjanya?">🔗 API & Web</li>
+        <li class="topic-item" data-prompt="Bagaimana cara belajar matematika efektif?">🧮 Matematika</li>
+      </ul>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="sidebar-section">
+      <p class="sidebar-label">Export Chat</p>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button id="export-txt" class="export-btn">📄 Download TXT</button>
+        <button id="export-pdf" class="export-btn">📋 Download PDF</button>
       </div>
+    </div>
 
-      <div class="sidebar-footer">
-        <div class="model-badge">
-          <span class="model-dot"></span>
-          <span>Gemini 2.5 Flash</span>
-        </div>
-        <p class="footer-credit">Dibuat untuk Hacktiv8 · 2025</p>
+    <div class="sidebar-footer">
+      <div class="model-badge">
+        <span class="model-dot"></span>
+        <span>Gemini 2.0 Flash</span>
       </div>
-    </aside>
+      <p class="footer-credit">Dibuat untuk Hacktiv8 · 2025</p>
+    </div>
+  </aside>
 
-    <!-- MAIN CHAT AREA -->
-    <main class="chat-main">
+  <!-- MAIN CHAT -->
+  <main class="chat-main">
+    <header class="chat-header">
+      <div class="header-info">
+        <h1 class="header-title">EduBot</h1>
+        <span class="header-status"><span class="status-dot"></span>Online & siap membantu</span>
+      </div>
+      <button class="clear-btn" id="clear-btn">🗑️ Reset</button>
+    </header>
 
-      <!-- Header -->
-      <header class="chat-header">
-        <div class="header-info">
-          <h1 class="header-title">EduBot</h1>
-          <span class="header-status">
-            <span class="status-dot"></span>
-            Online & siap membantu
-          </span>
-        </div>
-        <button class="clear-btn" id="clear-btn" title="Mulai percakapan baru">
-          🗑️ Reset
-        </button>
-      </header>
-
-      <!-- Chat Box -->
-      <div class="chat-box" id="chat-box">
-        <!-- Welcome Message -->
-        <div class="welcome-screen" id="welcome-screen">
-          <div class="welcome-emoji">🤖</div>
-          <h2 class="welcome-title">Halo! Saya EduBot</h2>
-          <p class="welcome-desc">
-            Asisten belajar AI yang siap membantu kamu memahami konsep pemrograman,
-            matematika, dan sains. Tanyakan apa saja!
-          </p>
-          <div class="starter-chips">
-            <button class="chip" data-prompt="Apa itu variabel dalam JavaScript?">Apa itu variabel?</button>
-            <button class="chip" data-prompt="Bagaimana cara kerja AI dan machine learning?">Cara kerja AI?</button>
-            <button class="chip" data-prompt="Jelaskan perbedaan frontend dan backend">Frontend vs Backend?</button>
-            <button class="chip" data-prompt="Apa itu Git dan mengapa penting?">Apa itu Git?</button>
-          </div>
+    <div class="chat-box" id="chat-box">
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-emoji">🤖</div>
+        <h2 class="welcome-title">Halo! Saya EduBot</h2>
+        <p class="welcome-desc">Asisten belajar AI dengan 4 persona berbeda. Pilih persona di sidebar lalu mulai ngobrol!</p>
+        <div class="starter-chips">
+          <button class="chip" data-prompt="Apa itu variabel dalam JavaScript?">Apa itu variabel?</button>
+          <button class="chip" data-prompt="Bagaimana cara kerja AI?">Cara kerja AI?</button>
+          <button class="chip" data-prompt="Jelaskan perbedaan frontend dan backend">Frontend vs Backend?</button>
+          <button class="chip" data-prompt="Apa itu Git dan mengapa penting?">Apa itu Git?</button>
         </div>
       </div>
+    </div>
 
-      <!-- Input Area -->
-      <div class="input-area">
-        <form id="chat-form" class="input-form">
-          <div class="input-wrapper">
-            <textarea
-              id="user-input"
-              class="message-input"
-              placeholder="Ketik pertanyaan kamu di sini... (Enter untuk kirim, Shift+Enter untuk baris baru)"
-              rows="1"
-              required
-            ></textarea>
-            <button type="submit" class="send-btn" id="send-btn" title="Kirim pesan">
-              <svg class="send-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
-          <p class="input-hint">EduBot dapat membuat kesalahan. Selalu verifikasi informasi penting.</p>
-        </form>
-      </div>
-
-    </main>
-  </div>
-
-  <script src="script.js"></script>
+    <div class="input-area">
+      <form id="chat-form" class="input-form">
+        <div class="input-wrapper">
+          <!-- Tombol Upload Gambar -->
+          <button type="button" id="image-btn" class="image-btn" title="Upload gambar">📷</button>
+          <input type="file" id="image-input" accept="image/*" style="display:none" />
+          <textarea id="user-input" class="message-input"
+            placeholder="Ketik pesan atau upload gambar... (Enter kirim, Shift+Enter baris baru)"
+            rows="1" required></textarea>
+          <button type="submit" class="send-btn" id="send-btn">
+            <svg class="send-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">EduBot dapat membuat kesalahan. Selalu verifikasi informasi penting.</p>
+      </form>
+    </div>
+  </main>
+</div>
+<script src="script.js"></script>
 </body>
 </html>
