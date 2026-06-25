@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,15 +22,22 @@
       <p class="sidebar-tagline">Asisten belajar AI yang sabar & cerdas</p>
     </div>
 
-    <!-- PILIHAN PERSONA -->
+    <!-- PERSONA -->
     <div class="sidebar-section">
-      <p class="sidebar-label">Pilih Persona Bot</p>
+      <p class="sidebar-label">Persona Bot</p>
       <select id="persona-select" class="persona-select">
         <option value="edubot">🎓 EduBot (Edukasi)</option>
         <option value="codemaster">💻 CodeMaster (Programming)</option>
         <option value="friendlyai">😊 FriendlyAI (Santai)</option>
         <option value="scientist">🔬 Dr. Sains (Ilmiah)</option>
       </select>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="sidebar-section">
+      <p class="sidebar-label">Percakapan</p>
+      <button id="new-session-btn" class="new-session-btn">+ Percakapan Baru</button>
+      <div id="session-list" class="session-list"></div>
     </div>
 
     <!-- TOPIK -->
@@ -56,9 +63,14 @@
     </div>
 
     <div class="sidebar-footer">
+      <!-- DARK MODE TOGGLE -->
+      <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark Mode</span>
+      </button>
       <div class="model-badge">
         <span class="model-dot"></span>
-        <span>Gemini 2.0 Flash</span>
+        <span>Gemini 2.5 Flash</span>
       </div>
       <p class="footer-credit">Dibuat untuk Hacktiv8 · 2025</p>
     </div>
@@ -68,7 +80,7 @@
   <main class="chat-main">
     <header class="chat-header">
       <div class="header-info">
-        <h1 class="header-title">EduBot</h1>
+        <h1 class="header-title" id="session-title">EduBot</h1>
         <span class="header-status"><span class="status-dot"></span>Online & siap membantu</span>
       </div>
       <button class="clear-btn" id="clear-btn">🗑️ Reset</button>
@@ -78,7 +90,7 @@
       <div class="welcome-screen" id="welcome-screen">
         <div class="welcome-emoji">🤖</div>
         <h2 class="welcome-title">Halo! Saya EduBot</h2>
-        <p class="welcome-desc">Asisten belajar AI dengan 4 persona berbeda. Pilih persona di sidebar lalu mulai ngobrol!</p>
+        <p class="welcome-desc">Asisten belajar AI dengan banyak fitur. Pilih persona, upload gambar/dokumen, atau langsung mulai ngobrol!</p>
         <div class="starter-chips">
           <button class="chip" data-prompt="Apa itu variabel dalam JavaScript?">Apa itu variabel?</button>
           <button class="chip" data-prompt="Bagaimana cara kerja AI?">Cara kerja AI?</button>
@@ -91,13 +103,15 @@
     <div class="input-area">
       <form id="chat-form" class="input-form">
         <div class="input-wrapper">
-          <!-- Tombol Upload Gambar -->
-          <button type="button" id="image-btn" class="image-btn" title="Upload gambar">📷</button>
+          <button type="button" id="image-btn" class="upload-btn" title="Upload gambar">📷</button>
+          <button type="button" id="doc-btn" class="upload-btn" title="Upload dokumen PDF/TXT">📎</button>
+          <button type="button" id="speech-btn" class="upload-btn" title="Bicara ke mikrofon">🎤</button>
           <input type="file" id="image-input" accept="image/*" style="display:none" />
+          <input type="file" id="doc-input" accept=".pdf,.txt,.md" style="display:none" />
           <textarea id="user-input" class="message-input"
-            placeholder="Ketik pesan atau upload gambar... (Enter kirim, Shift+Enter baris baru)"
-            rows="1" required></textarea>
-          <button type="submit" class="send-btn" id="send-btn">
+            placeholder="Ketik pesan, upload gambar/dokumen, atau klik 🎤 untuk bicara..."
+            rows="1"></textarea>
+          <button type="submit" class="send-btn" id="send-btn" title="Kirim">
             <svg class="send-icon" viewBox="0 0 24 24" fill="none">
               <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
